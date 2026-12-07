@@ -50,3 +50,122 @@ flowchart TD
     G -->|Risk Score ≥ 0.70| J[BLOCK / High Threat Alert]
     
     H & I & J --> K[(SQLite Audit Log & Dashboard)]
+```
+
+---
+
+## ⚙️ Core Technical Features
+
+### 1. High-Performance Feature Ingestion & Transformation
+* **Multi-Dimensional Signal Extraction**:
+  * **Temporal Dynamics**: Login velocity, inter-session delta, off-hours access patterns.
+  * **Network & Geo-Telemetry**: ASN volatility, IP geographic jumping, impossible travel velocity detection.
+  * **Device Fingerprinting**: Client User-Agent drift, OS/Browser consistency validation.
+  * **Behavioral Baselines**: Historical failure ratios, credential stuffing indicators.
+* **Acceleration**: Engineered with Numba JIT compilation and vectorized NumPy/Pandas pipelines for sub-millisecond per-record transformation.
+
+### 2. Threat Classification Modeling
+* **Algorithm Suite**: Evaluated Decision Trees, Random Forests, XGBoost, LightGBM, and Stacking Classifiers with meta-learners.
+* **Imbalance Handling**: Handled severe real-world class imbalance (attacks representing a small fraction of total authentications) using tuned sample weights and class priors.
+* **Calibrated Probability Scoring**: Outputs continuous risk probabilities mapped to tier-based security policies (`LOW`, `MEDIUM`, `HIGH`).
+
+### 3. Production Serving & Web Application
+* **Flask Microservice**: Modular architecture serving asynchronous API endpoints for real-time and bulk CSV inferences.
+* **Dynamic Threat Dashboard**: Real-time visualization of risk distributions, threat categories, and session flags via Chart.js and Plotly.
+* **Audit Trail**: Persistent SQLite transaction store tracking all scored logins, anomaly reasons, and user identities.
+
+---
+
+## 📂 Repository File Structure
+
+```text
+├── EDA_and_Model_Training.ipynb   # Complete ML lifecycle (EDA, feature engineering, benchmark, ensemble)
+├── app.py                         # Production Flask backend (auth, prediction endpoints, DB manager)
+├── app_database.db                # SQLite database for users, sessions, and prediction audit logs
+├── requirements.txt               # Pinned Python package dependencies
+├── app.js                         # Core client-side logic and API request handling
+├── dashboard.js                   # Visual analytics, threat distribution, and risk gauge charts
+├── history.js                     # Historical prediction table with search, filter, and CSV export
+├── style.css                      # Application styling and security console theme
+├── auth.css                       # Authentication portal styling
+└── README.md                      # Project documentation
+```
+
+---
+
+## 🚀 Quickstart & Local Setup
+
+### 1. Clone the Repository
+```bash
+git clone https://github.com/ProjectsvaishnaviKandikonda/DBS.git
+cd DBS
+```
+
+### 2. Create and Activate a Virtual Environment
+```bash
+python3 -m venv venv
+source venv/bin/activate    # On Windows: venv\Scripts\activate
+```
+
+### 3. Install Dependencies
+```bash
+pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+### 4. Run the Flask Application
+```bash
+python app.py
+```
+By default, the server launches at **`http://127.0.0.1:5000`**.
+
+---
+
+## 📡 API Endpoints
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `POST` | `/api/predict` | Real-time prediction on a single session's telemetry |
+| `POST` | `/api/predict-bulk` | Batch prediction via CSV file upload |
+| `GET` | `/api/history` | Retrieve past anomaly scores and audit logs |
+| `GET` | `/api/history/<tx_id>` | Detailed feature breakdown for a specific transaction |
+| `GET` | `/api/download-sample-csv`| Download template CSV formatted for bulk evaluation |
+| `POST` | `/api/export` | Export filtered prediction history to CSV/JSON |
+
+### Example Real-Time Prediction Request:
+```json
+POST /api/predict
+Content-Type: application/json
+
+{
+  "User_ID": "usr_94821",
+  "IP_Address": "185.220.101.5",
+  "Country": "IE",
+  "Device_Type": "Linux x86_64",
+  "Browser": "TorBrowser",
+  "Login_Hour": 3,
+  "Is_Known_Device": 0,
+  "Failed_Attempts_Last_Hour": 4
+}
+```
+
+---
+
+## 🛠️ Technology Stack
+
+* **Language**: Python 3.10+
+* **Machine Learning**: XGBoost, LightGBM, Scikit-Learn, Imbalanced-Learn
+* **Feature Acceleration**: Numba (JIT compilation), NumPy, Pandas
+* **Web Framework**: Flask 3.1, Werkzeug
+* **Visualization & Frontend**: Plotly, Chart.js, HTML5, Modern CSS, Vanilla ES6+ JavaScript
+* **Database**: SQLite3
+* **Serialization**: Joblib
+
+---
+
+## 👤 Author
+
+**Vaishnavi Kandikonda**  
+*MSc in Information Systems, University College Dublin*  
+*Dublin, Ireland*  
+* GitHub: [@ProjectsvaishnaviKandikonda](https://github.com/ProjectsvaishnaviKandikonda)
